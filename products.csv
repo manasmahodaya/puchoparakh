@@ -1,0 +1,3 @@
+product_id,product_name,category,brand,asin,source_url,special_link,verified_price,currency,commission_category,commission_rate_pct,key_specs_verified,intended_buyer,editorial_angle,offer_start,offer_end,last_verified_at,approval_status,allowed_destinations_checked,disclosure_included,published_at,notes
+DEMO-001,Replace with verified product,Tech & Gadgets,,,,,,INR,,,,Hybrid workers,Useful connectivity accessory,,,,research,,No,,Fictional placeholder — do not publish
+DEMO-002,Replace with verified product,Home & Kitchen,,,,,,INR,,,,Home users,Practical home organisation,,,,research,,No,,Fictional placeholder — do not publish

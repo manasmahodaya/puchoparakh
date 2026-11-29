@@ -1,0 +1,9 @@
+setting,value,notes
+brand_name,Smart Shopping India,Working name; check trademark and handle availability
+primary_language,Hinglish + English,Use clear language appropriate to audience
+default_status,research,New product rows must not auto-publish
+manual_approval_required,TRUE,Do not disable in MVP
+affiliate_disclosure,As an Amazon Associate I earn from qualifying purchases.,Place disclosure clearly near links and on site
+amazon_telegram_permission,PENDING,Obtain written guidance before direct Special Links in Telegram
+amazon_social_destinations_review,PENDING,Check each registered website/social property in Associates Central
+timezone,Asia/Kolkata,India Standard Time
