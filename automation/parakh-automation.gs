@@ -57,7 +57,7 @@ function onOpen() {
     .addItem('Post daily round-up now', 'postDailyDigestNow')
     .addItem('Post welcome message and pin it', 'postWelcomeAndPin')
     .addItem('Find my private channel ID', 'findChannelId')
-    .addItem('Connect bot replies (after web app deploy)', 'setTelegramWebhook')
+    .addItem('Connect bot replies', 'connectBotReplies')
     .addItem('Email me the report', 'emailWeeklyReport')
     .addSeparator()
     .addItem('Set up automatic runs', 'setupTriggers')
@@ -73,7 +73,8 @@ function setupTriggers() {
   ScriptApp.newTrigger('postDailyDigest').timeBased().everyHours(1).create();
   ScriptApp.newTrigger('sendSubscriberDigest').timeBased().everyHours(1).create();
   ScriptApp.newTrigger('emailWeeklyReport').timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(9).create();
-  alert_('Automatic runs are on.');
+  ScriptApp.newTrigger('pollTelegram').timeBased().everyMinutes(1).create();
+  alert_('Automatic runs are on, including bot replies (the bot answers within a minute).');
 }
 
 /* ---------- helpers ---------- */
@@ -394,14 +395,11 @@ function checkSetup() {
     }
   }
 
+  const polling = ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'pollTelegram');
   const info = tg_('getWebhookInfo', {}).result || {};
-  if (!info.url) out.push('PROBLEM  Bot replies not connected. Click Parakh > Connect bot replies.');
-  else if (/\/dev\?/.test(info.url)) out.push('PROBLEM  Bot replies point to a test address. Add WEBAPP_URL (the /exec address from Deploy > Manage deployments) in Script properties, then click Connect bot replies.');
-  else {
-    out.push('OK  Bot replies connected');
-    if (info.last_error_message && !/302/.test(info.last_error_message)) out.push('NOTE  Last Telegram error: ' + info.last_error_message +
-      '. If it says 401 or 403, redeploy with Who has access: Anyone.');
-  }
+  if (polling && !info.url) out.push('OK  Bot replies are on (checks every minute)');
+  else if (polling && info.url) out.push('NOTE  An old web address is connected; it is removed automatically within a minute.');
+  else out.push('PROBLEM  Bot replies are off. Click Parakh > Connect bot replies.');
   out.push(props.getProperty('OWNER_CHAT_ID') ? 'OK  You are set as owner' : 'TO DO  Send /claim to the bot (after bot replies work).');
   out.push(setting_('amazon_tracking_id') ? 'OK  Tracking ID: ' + setting_('amazon_tracking_id') : 'PROBLEM  amazon_tracking_id is empty in Settings.');
   out.push(ScriptApp.getProjectTriggers().length ? 'OK  Automatic runs are on (' + ScriptApp.getProjectTriggers().length + ')' : 'TO DO  Click Parakh > Set up automatic runs.');
@@ -411,8 +409,9 @@ function checkSetup() {
 /* ---------- 3b. Telegram: bot that replies to people ---------- */
 
 /**
- * To turn on replies: Deploy > New deployment > Web app
- * (Execute as: Me, Who has access: Anyone), then run setTelegramWebhook().
+ * Replies are on after Parakh > Connect bot replies (simple mode, see pollTelegram).
+ * Optional faster mode: deploy as a web app and run setTelegramWebhook(),
+ * but then remove the pollTelegram trigger.
  *
  * Commands people can use in a private chat with the bot:
  *   /start /help        welcome and the command list
@@ -446,6 +445,46 @@ function setTelegramWebhook() {
   const hook = tg_('setWebhook', { url: url, drop_pending_updates: true, allowed_updates: ['message', 'callback_query'] });
   tg_('setMyCommands', { commands: BOT_COMMANDS.map(c => ({ command: c[0], description: c[1] })) });
   alert_(hook.ok ? 'Bot replies connected. Send /start to the bot to test.' : 'Telegram said: ' + hook.description);
+}
+
+/**
+ * Simple mode (default): every minute the script asks Telegram for new messages
+ * and answers them. No web app or public address needed. Replies take up to a minute.
+ */
+function pollTelegram() {
+  const props = PropertiesService.getScriptProperties();
+  if (!props.getProperty('TELEGRAM_BOT_TOKEN')) return;
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(1000)) return;
+  try {
+    const offset = Number(props.getProperty('UPDATE_OFFSET') || 0);
+    let res = tg_('getUpdates', { offset: offset, timeout: 0, allowed_updates: ['message', 'callback_query'] });
+    if (!res.ok && res.error_code === 409) { // a web address is still connected: remove it
+      tg_('deleteWebhook', {});
+      res = tg_('getUpdates', { offset: offset, timeout: 0, allowed_updates: ['message', 'callback_query'] });
+    }
+    if (!res.ok) return console.error('getUpdates: ' + res.description);
+    res.result.forEach(update => {
+      props.setProperty('UPDATE_OFFSET', String(update.update_id + 1));
+      try {
+        if (update.callback_query) handleApprovalTap_(update.callback_query);
+        else if (update.message && update.message.text && update.message.chat.type === 'private') reply_(update.message);
+      } catch (err) { console.error(err); }
+    });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** Turns on simple-mode bot replies and sets the bot's command list. */
+function connectBotReplies() {
+  tg_('deleteWebhook', {});
+  tg_('setMyCommands', { commands: BOT_COMMANDS.map(c => ({ command: c[0], description: c[1] })) });
+  if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'pollTelegram')) {
+    ScriptApp.newTrigger('pollTelegram').timeBased().everyMinutes(1).create();
+  }
+  pollTelegram();
+  alert_('Bot replies are on. Send /start to the bot; it answers within a minute.');
 }
 
 function doPost(e) {
