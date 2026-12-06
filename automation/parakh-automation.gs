@@ -48,6 +48,8 @@ const CATEGORY_SLUG = {
 
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Parakh')
+    .addItem('Check setup (find problems)', 'checkSetup')
+    .addSeparator()
     .addItem('Check products now', 'checkProducts')
     .addItem('Send me approval requests now', 'requestApprovals')
     .addItem('Draft posts for approved products', 'draftContentQueue')
@@ -71,6 +73,7 @@ function setupTriggers() {
   ScriptApp.newTrigger('postDailyDigest').timeBased().everyHours(1).create();
   ScriptApp.newTrigger('sendSubscriberDigest').timeBased().everyHours(1).create();
   ScriptApp.newTrigger('emailWeeklyReport').timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(9).create();
+  alert_('Automatic runs are on.');
 }
 
 /* ---------- helpers ---------- */
@@ -359,7 +362,50 @@ function postWelcomeAndPin() {
     'Bot se poochhein: @PuchoParakhBot (/tech /home /wfh /search /guides)\n\n<i>' + esc_(setting_('affiliate_disclosure')) + '</i>';
   const body = tg_('sendMessage', { chat_id: chat, text: text, parse_mode: 'HTML',
     reply_markup: buttons_([[['Website', utm_(siteUrl_() + '/', 'welcome')], ['Buying guides', utm_(siteUrl_() + '/guides', 'welcome')]]]) });
-  if (body.ok) tg_('pinChatMessage', { chat_id: chat, message_id: body.result.message_id, disable_notification: true });
+  if (!body.ok) return alert_('Welcome message not posted. Telegram said: ' + body.description + '\n\nClick Parakh > Check setup to find the cause.');
+  const pin = tg_('pinChatMessage', { chat_id: chat, message_id: body.result.message_id, disable_notification: true });
+  alert_(pin.ok ? 'Welcome message posted and pinned.' : 'Welcome message posted, but not pinned: give the bot the Pin messages right, or pin it yourself.');
+}
+
+function alert_(msg) {
+  try { SpreadsheetApp.getUi().alert(msg); } catch (e) { Logger.log(msg); }
+}
+
+/** Tests every part of the Telegram setup and explains any problem in plain words. */
+function checkSetup() {
+  const props = PropertiesService.getScriptProperties();
+  const out = [];
+  const token = props.getProperty('TELEGRAM_BOT_TOKEN');
+  const chat = props.getProperty('TELEGRAM_CHAT_ID');
+  if (!token) return alert_('Problem: TELEGRAM_BOT_TOKEN is missing in Project Settings > Script properties (check the spelling).');
+
+  const me = tg_('getMe', {});
+  if (!me.ok) return alert_('Problem: the bot token is wrong (' + me.description + '). Copy it again from @BotFather.');
+  out.push('OK  Bot token works: @' + me.result.username);
+
+  if (!chat) out.push('PROBLEM  TELEGRAM_CHAT_ID is missing. Add @puchoparakh in Script properties.');
+  else {
+    const member = tg_('getChatMember', { chat_id: chat, user_id: me.result.id });
+    if (!member.ok) out.push('PROBLEM  Cannot reach channel ' + chat + ': ' + member.description + '. Check the spelling, and that the bot is added to the channel.');
+    else if (member.result.status !== 'administrator') out.push('PROBLEM  The bot is in ' + chat + ' but is not an admin. Make it an admin with Post messages on.');
+    else {
+      out.push('OK  Bot is admin of ' + chat);
+      if (member.result.can_post_messages === false) out.push('PROBLEM  Turn on Post messages in the bot\'s admin rights.');
+    }
+  }
+
+  const info = tg_('getWebhookInfo', {}).result || {};
+  if (!info.url) out.push('PROBLEM  Bot replies not connected. Click Parakh > Connect bot replies.');
+  else if (/\/dev\?/.test(info.url)) out.push('PROBLEM  Bot replies point to a test address. Add WEBAPP_URL (the /exec address from Deploy > Manage deployments) in Script properties, then click Connect bot replies.');
+  else {
+    out.push('OK  Bot replies connected');
+    if (info.last_error_message && !/302/.test(info.last_error_message)) out.push('NOTE  Last Telegram error: ' + info.last_error_message +
+      '. If it says 401 or 403, redeploy with Who has access: Anyone.');
+  }
+  out.push(props.getProperty('OWNER_CHAT_ID') ? 'OK  You are set as owner' : 'TO DO  Send /claim to the bot (after bot replies work).');
+  out.push(setting_('amazon_tracking_id') ? 'OK  Tracking ID: ' + setting_('amazon_tracking_id') : 'PROBLEM  amazon_tracking_id is empty in Settings.');
+  out.push(ScriptApp.getProjectTriggers().length ? 'OK  Automatic runs are on (' + ScriptApp.getProjectTriggers().length + ')' : 'TO DO  Click Parakh > Set up automatic runs.');
+  alert_(out.join('\n'));
 }
 
 /* ---------- 3b. Telegram: bot that replies to people ---------- */
@@ -386,15 +432,20 @@ const BOT_COMMANDS = [
 ];
 
 function setTelegramWebhook() {
-  const base = ScriptApp.getService().getUrl();
-  if (!base) throw new Error('Deploy the script as a web app first');
+  const props0 = PropertiesService.getScriptProperties();
+  const base = props0.getProperty('WEBAPP_URL') || ScriptApp.getService().getUrl();
+  if (!base || !/\/exec$/.test(base)) {
+    return alert_('Bot replies not connected.\n\nCopy the Web app URL (it ends in /exec) from Deploy > Manage deployments, ' +
+      'add it in Project Settings > Script properties as WEBAPP_URL, then click Connect bot replies again.');
+  }
   // Secret key in the URL: only Telegram knows it, so nobody else can trigger the script.
   const props = PropertiesService.getScriptProperties();
   let key = props.getProperty('WEBHOOK_KEY');
   if (!key) { key = Utilities.getUuid().replace(/-/g, ''); props.setProperty('WEBHOOK_KEY', key); }
   const url = base + '?key=' + key;
-  Logger.log(JSON.stringify(tg_('setWebhook', { url: url, drop_pending_updates: true, allowed_updates: ['message', 'callback_query'] })));
-  Logger.log(JSON.stringify(tg_('setMyCommands', { commands: BOT_COMMANDS.map(c => ({ command: c[0], description: c[1] })) })));
+  const hook = tg_('setWebhook', { url: url, drop_pending_updates: true, allowed_updates: ['message', 'callback_query'] });
+  tg_('setMyCommands', { commands: BOT_COMMANDS.map(c => ({ command: c[0], description: c[1] })) });
+  alert_(hook.ok ? 'Bot replies connected. Send /start to the bot to test.' : 'Telegram said: ' + hook.description);
 }
 
 function doPost(e) {
