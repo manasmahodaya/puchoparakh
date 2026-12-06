@@ -386,14 +386,21 @@ const BOT_COMMANDS = [
 ];
 
 function setTelegramWebhook() {
-  const url = ScriptApp.getService().getUrl();
-  if (!url) throw new Error('Deploy the script as a web app first');
+  const base = ScriptApp.getService().getUrl();
+  if (!base) throw new Error('Deploy the script as a web app first');
+  // Secret key in the URL: only Telegram knows it, so nobody else can trigger the script.
+  const props = PropertiesService.getScriptProperties();
+  let key = props.getProperty('WEBHOOK_KEY');
+  if (!key) { key = Utilities.getUuid().replace(/-/g, ''); props.setProperty('WEBHOOK_KEY', key); }
+  const url = base + '?key=' + key;
   Logger.log(JSON.stringify(tg_('setWebhook', { url: url, drop_pending_updates: true, allowed_updates: ['message', 'callback_query'] })));
   Logger.log(JSON.stringify(tg_('setMyCommands', { commands: BOT_COMMANDS.map(c => ({ command: c[0], description: c[1] })) })));
 }
 
 function doPost(e) {
   try {
+    const key = PropertiesService.getScriptProperties().getProperty('WEBHOOK_KEY');
+    if (!key || !e.parameter || e.parameter.key !== key) return ContentService.createTextOutput('ok');
     const update = JSON.parse(e.postData.contents);
     const cache = CacheService.getScriptCache();
     if (cache.get('u' + update.update_id)) return ContentService.createTextOutput('ok'); // Telegram may resend
