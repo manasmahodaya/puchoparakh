@@ -1,0 +1,8 @@
+[
+  { "id": "DEMO-001", "name": "Compact USB-C Hub", "category": "Tech & Gadgets", "summary": "A practical connectivity accessory for compatible laptops and tablets.", "audience": "Hybrid workers and students", "specs": "Check ports, power pass-through and device compatibility." },
+  { "id": "DEMO-002", "name": "Desk Cable Organiser", "category": "Work From Home", "summary": "A simple way to keep charging and computer cables organised.", "audience": "Home-office users", "specs": "Compare dimensions and materials before buying." },
+  { "id": "DEMO-003", "name": "Kitchen Storage Containers", "category": "Home & Kitchen", "summary": "Stackable storage can help make pantry shelves easier to organise.", "audience": "Home cooks and renters", "specs": "Check capacity, material and set size." },
+  { "id": "DEMO-004", "name": "Rechargeable Desk Light", "category": "Work From Home", "summary": "A flexible lighting option for reading and focused desk work.", "audience": "Students and professionals", "specs": "Check brightness, battery and charging specifications." },
+  { "id": "DEMO-005", "name": "Multi-purpose Cleaning Brush", "category": "Home & Kitchen", "summary": "A compact household tool for targeted cleaning tasks.", "audience": "Everyday home use", "specs": "Compare brush material and intended surfaces." },
+  { "id": "DEMO-006", "name": "Wireless Keyboard & Mouse Set", "category": "Tech & Gadgets", "summary": "A wireless input set for a tidier desk setup.", "audience": "Office and study setups", "specs": "Check layout, connectivity and device support." }
+]
