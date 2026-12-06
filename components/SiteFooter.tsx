@@ -15,6 +15,7 @@ export default function SiteFooter() {
         ))}
         <Link href="/guides">Buying guides</Link>
         <Link href="/about">About</Link>
+        <a href="https://t.me/PuchoParakhBot" target="_blank" rel="noopener">Ask on Telegram</a>
         <a href="/affiliate-disclosure.html">Affiliate disclosure</a>
         <a href="/privacy.html">Privacy</a>
       </div>

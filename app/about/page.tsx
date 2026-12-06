@@ -37,6 +37,7 @@ export default function AboutPage() {
           <div>
             <b>How we earn money</b>
             <p>As an Amazon Associate I earn from qualifying purchases. When you buy through some links on this site we may earn a commission, at no extra cost to you. This does not change which products we recommend. Read the full <a href="/affiliate-disclosure.html">affiliate disclosure</a>.</p>
+            <p>Have a question about a product? Ask our Telegram bot, <a href="https://t.me/PuchoParakhBot" target="_blank" rel="noopener">@PuchoParakhBot</a>.</p>
           </div>
         </div>
       </section>
