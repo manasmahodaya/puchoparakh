@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const input = resolve(root, process.argv[2] || 'database/products.csv');
-const output = resolve(root, 'data/products.json');
+const output = resolve(root, process.env.PRODUCTS_JSON_OUT || 'data/products.json');
 
 // Minimal RFC 4180 CSV parser: handles quoted fields, commas and newlines in quotes.
 function parseCsv(text) {

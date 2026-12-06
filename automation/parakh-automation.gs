@@ -10,7 +10,9 @@
  *                         channel, leave it out and use Parakh > Find my private channel ID.
  *
  * One-time Settings: amazon_tracking_id (your Associates tracking ID, e.g. name-21)
- * and, optionally, auto_approve (TRUE skips your approval tap).
+ * and, optionally, auto_approve (TRUE skips your approval tap). auto_approve only
+ * works when manual_approval_required is FALSE; while it is TRUE, every product
+ * still waits for your tap.
  *
  * The weekly flow, with no work from you except one tap per product:
  *   1. A scheduled Claude task adds new researched products with ASINs (Sunday).
@@ -23,7 +25,7 @@
  *   checkProducts      daily   - IDs, categories, names, affiliate links, Report timestamp
  *   requestApprovals   daily   - Approve / Reject buttons to you on Telegram (or auto_approve)
  *   draftContentQueue  daily   - draft posts for approved products not yet queued
- *   postApprovedPosts  hourly  - posts ContentQueue rows you set to "approved"
+ *   postApprovedPosts  hourly  - posts ContentQueue rows with status "approved"
  *                                (inside the posting hours and daily cap in Settings)
  *   postDailyDigest    hourly  - one round-up post a day at telegram_digest_hour
  *   sendSubscriberDigest hourly - round-up by private message to people who used /subscribe
@@ -31,8 +33,13 @@
  * Bot replies (/tech, /search, /latest...): see section 3b to switch them on.
  *   emailWeeklyReport  Monday  - emails you the Report tab summary
  *
- * Nothing is published unless you set approval_status (Products) and
- * status (ContentQueue) to "approved" yourself.
+ * Nothing is published until a product's approval_status is "approved". Approving
+ * a product also approves its post: draftContentQueue queues the drafted post as
+ * "approved", and it goes out inside your posting hours. To review a post's text
+ * first, change its ContentQueue status to anything else before the next hourly run.
+ *
+ * "Checked <date>" on the website comes from last_verified_at. It is filled in only
+ * when you approve a product yourself, never by auto_approve.
  */
 
 const SITE_URL = 'https://smartshoppingindia.netlify.app';
@@ -613,13 +620,18 @@ function requestApprovals() {
   const p = table_('Products');
   const c = p.col;
   const owner = PropertiesService.getScriptProperties().getProperty('OWNER_CHAT_ID');
-  const auto = String(setting_('auto_approve')).toUpperCase() === 'TRUE';
+  // manual_approval_required (TRUE by default) overrides auto_approve.
+  const manual = String(setting_('manual_approval_required')).toUpperCase() !== 'FALSE';
+  const auto = !manual && String(setting_('auto_approve')).toUpperCase() === 'TRUE';
 
   p.rows.forEach((r, i) => {
     const id = String(r[c.product_id]);
     if (!id.startsWith('SSI-') || r[c.approval_status] !== 'research') return;
     if (!r[c.asin] || !r[c.special_link]) return;
-    if (auto) { setProductStatus_(id, 'approved', 'Auto-approved'); draftContentQueue(); rebuildWebsite_(); return; }
+    if (auto) {
+      setProductStatus_(id, 'approved', 'Auto-approved, not checked by hand', { verified: false });
+      draftContentQueue(); rebuildWebsite_(); return;
+    }
     if (!owner || String(r[c.notes]).indexOf('Approval asked') >= 0) return;
 
     const text = '<b>Naya product: ' + esc_(id) + '</b>\n' + esc_(r[c.product_name]) + '\n\n' +
@@ -665,7 +677,10 @@ function rebuildWebsiteNow() {
     : 'Not needed: the website already reads approved products from the sheet on every visit.');
 }
 
-function setProductStatus_(id, status, note) {
+// verified: false (auto_approve) leaves last_verified_at empty, so the website
+// doesn't show a "Checked" date for a listing nobody looked at.
+function setProductStatus_(id, status, note, opts) {
+  const verified = !opts || opts.verified !== false;
   const p = table_('Products');
   const c = p.col;
   const i = p.rows.findIndex(r => r[c.product_id] === id);
@@ -675,7 +690,7 @@ function setProductStatus_(id, status, note) {
   p.sh.getRange(rowNo, c.notes + 1).setValue(appendNote_(p.rows[i][c.notes], note + ' ' + istDay_()));
   if (status === 'approved') {
     p.sh.getRange(rowNo, c.disclosure_included + 1).setValue('Yes');
-    p.sh.getRange(rowNo, c.last_verified_at + 1).setValue(istDay_());
+    if (verified) p.sh.getRange(rowNo, c.last_verified_at + 1).setValue(istDay_());
   }
   return true;
 }

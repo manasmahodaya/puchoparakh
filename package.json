@@ -6,7 +6,8 @@
     "dev": "next dev",
     "sync-products": "node scripts/sheet-to-json.mjs",
     "build": "node scripts/sheet-to-json.mjs && next build",
-    "start": "next start"
+    "start": "next start",
+    "test": "node --test"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
