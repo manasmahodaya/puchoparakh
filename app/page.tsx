@@ -45,6 +45,7 @@ export default function HomePage() {
             <Link key={c.slug} href={`/category/${c.slug}`}>{c.name}</Link>
           ))}
           <Link href="/guides">Buying guides</Link>
+          <a href="https://t.me/+bGjgfYbXOUc5ZDE1" target="_blank" rel="noopener">Join on Telegram</a>
         </div>
         <div className="trust"><ShieldCheck size={15} /> Independent picks · <Link href="/affiliate-disclosure.html">Affiliate disclosure</Link></div>
       </section>
