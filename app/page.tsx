@@ -97,7 +97,7 @@ export default function HomePage() {
       </section>
 
       <section className="about section" id="about">
-        <div className="eyebrow">ABOUT SMART SHOPPING INDIA</div>
+        <div className="eyebrow">ABOUT SMART FINDS INDIA</div>
         <h2>Shopping content with a little more thought.</h2>
         <p>We curate product ideas and educational buying content for Indian consumers. We explain who a product may suit, what specifications to compare and what to verify before placing an order. <Link href="/about">How we choose products</Link>.</p>
         <div className="disclosure">

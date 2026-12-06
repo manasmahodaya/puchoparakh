@@ -1,5 +1,5 @@
 setting,value,notes
-brand_name,Smart Shopping India,Working name; check trademark and handle availability
+brand_name,Smart Finds India,Working name; check trademark and handle availability
 primary_language,Hinglish + English,Use clear language appropriate to audience
 default_status,research,New product rows must not auto-publish
 manual_approval_required,TRUE,Do not disable in MVP

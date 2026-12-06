@@ -1,6 +1,6 @@
-# Smart Shopping India
+# Smart Finds India
 
-Static Next.js website for Smart Shopping India, deployed on Netlify. Product data comes from the Google Sheets master database.
+Static Next.js website for Smart Finds India, deployed on Netlify. Product data comes from the Google Sheets master database.
 
 ## How products get onto the site
 

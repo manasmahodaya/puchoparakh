@@ -4,7 +4,7 @@ import { ShieldCheck } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: 'About us',
-  description: 'How Smart Shopping India chooses products and writes buying guides.',
+  description: 'How Smart Finds India chooses products and writes buying guides.',
   alternates: { canonical: '/about' },
 };
 
@@ -21,7 +21,7 @@ export default function AboutPage() {
     <>
       <section className="pagehero">
         <div className="crumbs"><Link href="/">Home</Link> / About</div>
-        <h1>About Smart Shopping India</h1>
+        <h1>About Smart Finds India</h1>
         <p>Product discovery and buying guides for everyday life in India, written to help you buy the right thing the first time.</p>
       </section>
       <section className="section narrowtop about">
