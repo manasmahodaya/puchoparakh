@@ -11,7 +11,7 @@ export default function SiteHeader() {
     <header className={`nav${open ? ' open' : ''}`}>
       <Link className="brand" href="/">
         <span className="brandmark"><ShoppingBag size={21} /></span>
-        <span>Smart Finds <b>India</b></span>
+        <span>Parakh</span>
       </Link>
       <nav onClick={() => setOpen(false)}>
         {categories.map(c => (

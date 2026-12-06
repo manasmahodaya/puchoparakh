@@ -7,11 +7,11 @@ import { SITE_URL } from '../lib/site';
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Smart Finds India | Useful Finds & Buying Guides',
-    template: '%s | Smart Finds India',
+    default: 'Parakh | Useful finds, honestly checked',
+    template: '%s | Parakh',
   },
   description: 'Practical product recommendations, buying guides and smart shopping ideas for India.',
-  openGraph: { siteName: 'Smart Finds India', locale: 'en_IN', type: 'website' },
+  openGraph: { siteName: 'Parakh', locale: 'en_IN', type: 'website' },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

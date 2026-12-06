@@ -1,6 +1,6 @@
-# Smart Finds India
+# Parakh
 
-Static Next.js website for Smart Finds India, deployed on Netlify. Product data comes from the Google Sheets master database.
+Static Next.js website for Parakh, deployed on Netlify. Product data comes from the Google Sheets master database.
 
 ## How products get onto the site
 

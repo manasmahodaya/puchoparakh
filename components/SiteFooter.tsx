@@ -7,7 +7,7 @@ export default function SiteFooter() {
     <footer>
       <Link className="brand" href="/">
         <span className="brandmark"><ShoppingBag size={19} /></span>
-        <span>Smart Finds <b>India</b></span>
+        <span>Parakh</span>
       </Link>
       <div>
         {categories.map(c => (
@@ -19,7 +19,7 @@ export default function SiteFooter() {
         <a href="/privacy.html">Privacy</a>
       </div>
       <small>
-        As an Amazon Associate I earn from qualifying purchases. © {new Date().getFullYear()} Smart Finds India.
+        As an Amazon Associate I earn from qualifying purchases. © {new Date().getFullYear()} Parakh.
         Independent product discovery platform.
       </small>
     </footer>
