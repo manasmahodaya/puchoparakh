@@ -1,15 +1,17 @@
 // Converts the Products tab (exported from Google Sheets as CSV) into
 // data/products.json, which the website reads at build time.
 //
-// Usage:
-//   1. In Google Sheets: File -> Download -> Comma-separated values (Products tab)
-//   2. Save it as database/products.csv (replace the old file)
-//   3. Run: npm run sync-products
+// Source, in this order:
+//   1. PRODUCTS_CSV_URL environment variable, or the first line of
+//      database/sheet-source.txt: the Products tab "Publish to web" CSV address.
+//      The live sheet is read on every build, so approved products appear
+//      on the site after the next deploy.
+//   2. Fallback: database/products.csv in this repo (also used if the download fails).
 //
 // Only rows with approval_status = "approved" are published. Rows that are
 // missing a name, category or editorial angle are skipped with a warning.
 
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -41,7 +43,25 @@ function parseCsv(text) {
   return rows.filter(r => r.some(v => v.trim() !== ''));
 }
 
-const [header, ...records] = parseCsv(readFileSync(input, 'utf8'));
+async function loadCsv() {
+  const sourceFile = resolve(root, 'database/sheet-source.txt');
+  const url = (process.env.PRODUCTS_CSV_URL ||
+    (existsSync(sourceFile) ? readFileSync(sourceFile, 'utf8').split('\n')[0] : '')).trim();
+  if (url && !process.argv[2]) {
+    try {
+      const res = await fetch(url, { redirect: 'follow' });
+      const text = await res.text();
+      if (!res.ok || !text.includes('product_id')) throw new Error('HTTP ' + res.status + ', not the Products CSV');
+      console.log('Read products from the live Google Sheet');
+      return text;
+    } catch (err) {
+      console.warn('Could not read the live sheet (' + err.message + '); using ' + input);
+    }
+  }
+  return readFileSync(input, 'utf8');
+}
+
+const [header, ...records] = parseCsv(await loadCsv());
 const col = name => header.indexOf(name);
 const required = ['product_id', 'product_name', 'category', 'approval_status'];
 for (const name of required) {

@@ -58,6 +58,7 @@ function onOpen() {
     .addItem('Post welcome message and pin it', 'postWelcomeAndPin')
     .addItem('Find my private channel ID', 'findChannelId')
     .addItem('Connect bot replies', 'connectBotReplies')
+    .addItem('Update website now', 'rebuildWebsiteNow')
     .addItem('Email me the report', 'emailWeeklyReport')
     .addSeparator()
     .addItem('Set up automatic runs', 'setupTriggers')
@@ -401,6 +402,8 @@ function checkSetup() {
   else if (polling && info.url) out.push('NOTE  An old web address is connected; it is removed automatically within a minute.');
   else out.push('PROBLEM  Bot replies are off. Click Parakh > Connect bot replies.');
   out.push(props.getProperty('OWNER_CHAT_ID') ? 'OK  You are set as owner' : 'TO DO  Send /claim to the bot (after bot replies work).');
+  out.push(props.getProperty('NETLIFY_BUILD_HOOK') ? 'OK  Website updates after each approval'
+    : 'TO DO  Add NETLIFY_BUILD_HOOK so approved products reach the website.');
   out.push(setting_('amazon_tracking_id') ? 'OK  Tracking ID: ' + setting_('amazon_tracking_id') : 'PROBLEM  amazon_tracking_id is empty in Settings.');
   out.push(ScriptApp.getProjectTriggers().length ? 'OK  Automatic runs are on (' + ScriptApp.getProjectTriggers().length + ')' : 'TO DO  Click Parakh > Set up automatic runs.');
   alert_(out.join('\n'));
@@ -617,7 +620,7 @@ function requestApprovals() {
     const id = String(r[c.product_id]);
     if (!id.startsWith('SSI-') || r[c.approval_status] !== 'research') return;
     if (!r[c.asin] || !r[c.special_link]) return;
-    if (auto) return setProductStatus_(id, 'approved', 'Auto-approved');
+    if (auto) { setProductStatus_(id, 'approved', 'Auto-approved'); draftContentQueue(); rebuildWebsite_(); return; }
     if (!owner || String(r[c.notes]).indexOf('Approval asked') >= 0) return;
 
     const text = '<b>Naya product: ' + esc_(id) + '</b>\n' + esc_(r[c.product_name]) + '\n\n' +
@@ -644,7 +647,23 @@ function handleApprovalTap_(cb) {
   tg_('answerCallbackQuery', { callback_query_id: cb.id, text: ok ? id + ' ' + status : 'Product nahi mila' });
   tg_('editMessageReplyMarkup', { chat_id: cb.message.chat.id, message_id: cb.message.message_id,
     reply_markup: { inline_keyboard: [[{ text: status === 'approved' ? 'Approved - post queue mein' : 'Rejected', callback_data: 'done' }]] } });
-  if (ok && status === 'approved') draftContentQueue();
+  if (ok && status === 'approved') { draftContentQueue(); rebuildWebsite_(); }
+}
+
+/**
+ * Asks Netlify to rebuild the website so newly approved products (with your
+ * affiliate links) appear on it. Needs Script property NETLIFY_BUILD_HOOK.
+ */
+function rebuildWebsite_() {
+  const hook = PropertiesService.getScriptProperties().getProperty('NETLIFY_BUILD_HOOK');
+  if (!hook) return false;
+  const res = UrlFetchApp.fetch(hook, { method: 'post', payload: '{}', contentType: 'application/json', muteHttpExceptions: true });
+  return res.getResponseCode() < 300;
+}
+
+function rebuildWebsiteNow() {
+  alert_(rebuildWebsite_() ? 'Website rebuild started. Approved products appear in about 2 minutes.'
+    : 'Add NETLIFY_BUILD_HOOK in Script properties first (Netlify > Site configuration > Build hooks).');
 }
 
 function setProductStatus_(id, status, note) {
