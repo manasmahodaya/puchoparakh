@@ -7,19 +7,19 @@ export function CategoryIconView({ icon, size = 48 }: { icon?: CategoryIcon; siz
   return <BriefcaseBusiness size={size} />;
 }
 
-export default function ProductCard({ p, index }: { p: Product; index: number }) {
+export default function ProductCard({ p, index, live = isLive }: { p: Product; index: number; live?: boolean }) {
   const cat = categoryByName(p.category);
   return (
     <article className="product">
       <div className={`productvisual visual${index % 4}`}>
         <span>{p.category}</span>
         <div className="visualicon"><CategoryIconView icon={cat?.icon} /></div>
-        <small>{isLive ? "EDITOR'S PICK" : 'EDITORIAL IDEA'}</small>
+        <small>{live ? "EDITOR'S PICK" : 'EDITORIAL IDEA'}</small>
       </div>
       <div className="productbody">
         <div className="productmeta">
           <span>{p.brand || p.id}</span>
-          <span className="sample">{isLive ? (p.lastVerified ? `Checked ${p.lastVerified}` : '') : 'Sample idea'}</span>
+          <span className="sample">{live ? (p.lastVerified ? `Checked ${p.lastVerified}` : '') : 'Sample idea'}</span>
         </div>
         <h3>{p.name}</h3>
         <p>{p.summary}</p>
@@ -44,8 +44,8 @@ export default function ProductCard({ p, index }: { p: Product; index: number })
   );
 }
 
-export function ProductNote() {
-  return isLive ? (
+export function ProductNote({ live = isLive }: { live?: boolean } = {}) {
+  return live ? (
     <p className="demo-note">
       Links marked &quot;Check price on Amazon&quot; are affiliate links. We may earn a commission at no extra cost to you.
       Prices and availability can change, so check the retailer page before buying.

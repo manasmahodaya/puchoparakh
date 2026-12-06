@@ -4,13 +4,15 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, Search, ShieldCheck, Sparkles, BookOpen } from 'lucide-react';
 import ProductCard, { ProductNote } from '../components/ProductCard';
-import { categories, categoryByName, guides, categoryBySlug, products } from '../lib/site';
+import { categories, categoryByName, guides, categoryBySlug } from '../lib/site';
+import { useProducts } from '../lib/live';
 
 const filterNames = ['All', ...categories.map(c => c.name)];
 
 export default function HomePage() {
   const [category, setCategory] = useState('All');
   const [query, setQuery] = useState('');
+  const { products, live } = useProducts();
   const filtered = useMemo(
     () =>
       products.filter(
@@ -18,7 +20,7 @@ export default function HomePage() {
           (category === 'All' || p.category === category) &&
           `${p.name} ${p.summary} ${p.category} ${p.audience ?? ''}`.toLowerCase().includes(query.toLowerCase().trim()),
       ),
-    [category, query],
+    [category, query, products],
   );
   const selected = categoryByName(category);
 
@@ -66,9 +68,9 @@ export default function HomePage() {
             <button key={c} role="tab" aria-selected={category === c} className={category === c ? 'active' : ''} onClick={() => setCategory(c)}>{c}</button>
           ))}
         </div>
-        <div className="productgrid">{filtered.map((p, i) => <ProductCard key={p.id} p={p} index={i} />)}</div>
+        <div className="productgrid">{filtered.map((p, i) => <ProductCard key={p.id} p={p} index={i} live={live} />)}</div>
         {filtered.length === 0 && <div className="empty">No products match that search. Try another word, or pick a category above.</div>}
-        <ProductNote />
+        <ProductNote live={live} />
       </section>
 
       <section className="section soft" id="guides">

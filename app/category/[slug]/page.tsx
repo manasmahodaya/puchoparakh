@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowUpRight, CheckCircle2 } from 'lucide-react';
-import ProductCard, { CategoryIconView, ProductNote } from '../../../components/ProductCard';
-import { categories, categoryBySlug, guides, products } from '../../../lib/site';
+import { CategoryIconView } from '../../../components/ProductCard';
+import LiveProductGrid from '../../../components/LiveProductGrid';
+import { categories, categoryBySlug, guides } from '../../../lib/site';
 
 export const dynamicParams = false;
 
@@ -20,7 +21,6 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
 export default function CategoryPage({ params }: { params: { slug: string } }) {
   const c = categoryBySlug(params.slug);
   if (!c) notFound();
-  const items = products.filter(p => p.category === c.name);
   const related = guides.filter(g => g.category === c.slug);
 
   return (
@@ -54,12 +54,7 @@ export default function CategoryPage({ params }: { params: { slug: string } }) {
       <section className="section narrowtop">
         <div className="eyebrow">RECOMMENDATIONS</div>
         <h2>{c.name} picks</h2>
-        {items.length > 0 ? (
-          <div className="productgrid">{items.map((p, i) => <ProductCard key={p.id} p={p} index={i} />)}</div>
-        ) : (
-          <div className="empty">New recommendations for this category are being reviewed. Check back soon.</div>
-        )}
-        <ProductNote />
+        <LiveProductGrid category={c.name} />
       </section>
 
       {related.length > 0 && (

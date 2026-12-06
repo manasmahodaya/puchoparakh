@@ -402,8 +402,7 @@ function checkSetup() {
   else if (polling && info.url) out.push('NOTE  An old web address is connected; it is removed automatically within a minute.');
   else out.push('PROBLEM  Bot replies are off. Click Parakh > Connect bot replies.');
   out.push(props.getProperty('OWNER_CHAT_ID') ? 'OK  You are set as owner' : 'TO DO  Send /claim to the bot (after bot replies work).');
-  out.push(props.getProperty('NETLIFY_BUILD_HOOK') ? 'OK  Website updates after each approval'
-    : 'TO DO  Add NETLIFY_BUILD_HOOK so approved products reach the website.');
+  out.push('OK  Website reads approved products from the sheet on every visit');
   out.push(setting_('amazon_tracking_id') ? 'OK  Tracking ID: ' + setting_('amazon_tracking_id') : 'PROBLEM  amazon_tracking_id is empty in Settings.');
   out.push(ScriptApp.getProjectTriggers().length ? 'OK  Automatic runs are on (' + ScriptApp.getProjectTriggers().length + ')' : 'TO DO  Click Parakh > Set up automatic runs.');
   alert_(out.join('\n'));
@@ -663,7 +662,7 @@ function rebuildWebsite_() {
 
 function rebuildWebsiteNow() {
   alert_(rebuildWebsite_() ? 'Website rebuild started. Approved products appear in about 2 minutes.'
-    : 'Add NETLIFY_BUILD_HOOK in Script properties first (Netlify > Site configuration > Build hooks).');
+    : 'Not needed: the website already reads approved products from the sheet on every visit.');
 }
 
 function setProductStatus_(id, status, note) {
