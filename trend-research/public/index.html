@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trend desk · research for a niche</title>
+  <meta name="description" content="Find recurring topics, growth and engagement for a niche across public platforms, with transparent scores and source links.">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to report</a>
+
+  <header class="masthead">
+    <div>
+      <p class="wordmark">Trend desk</p>
+      <p class="deck">What people are discussing about one niche, scored with rules you can read.</p>
+    </div>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+  </header>
+
+  <div class="layout">
+    <aside class="brief" aria-label="Research brief">
+      <form id="brief-form" novalidate>
+        <h2>Brief</h2>
+        <label class="field">
+          <span>Niche, keyword or topic</span>
+          <input id="niche" name="niche" type="text" maxlength="80" autocomplete="off" placeholder="e.g. vector databases" required>
+        </label>
+
+        <fieldset class="periods">
+          <legend>Period</legend>
+          <label><input type="radio" name="days" value="7" checked> <span>Last 7 days</span></label>
+          <label><input type="radio" name="days" value="14"> <span>Last 14 days</span></label>
+          <label><input type="radio" name="days" value="30"> <span>Last 30 days</span></label>
+        </fieldset>
+
+        <fieldset class="platforms" id="platform-fields">
+          <legend>Platforms</legend>
+          <p class="fine">Loading platforms…</p>
+        </fieldset>
+
+        <label class="check">
+          <input id="ai" type="checkbox">
+          <span>AI-written hooks <small>One request to Claude per run. Needs ANTHROPIC_API_KEY on the server. Off by default, so normal runs use no AI tokens.</small></span>
+        </label>
+
+        <button id="run" type="submit">Run research</button>
+        <p id="form-error" class="error" role="alert"></p>
+      </form>
+
+      <section class="library" aria-labelledby="library-title">
+        <h2 id="library-title">Saved research</h2>
+        <ul id="library-list" class="library-list"></ul>
+        <p id="library-empty" class="fine">Each run is saved here automatically.</p>
+      </section>
+    </aside>
+
+    <main id="main" class="report-area">
+      <section id="empty" class="empty">
+        <h2>Pick a niche and a period.</h2>
+        <p>The desk reads recent public posts, counts the topics that recur, compares them with the period before, and shows every source link with its date. Platforms that need a key or a network route are listed as unavailable, with the reason, and are never filled in.</p>
+      </section>
+
+      <article id="report" class="report" hidden>
+        <header class="report-head">
+          <p id="r-window" class="meta"></p>
+          <h2 id="r-title"></h2>
+          <p id="r-summary" class="lede"></p>
+          <nav class="exports" aria-label="Export this report">
+            <a id="x-json" href="#" download>JSON</a>
+            <a id="x-csv" href="#" download>CSV</a>
+            <a id="x-md" href="#" download>Markdown</a>
+          </nav>
+        </header>
+
+        <section class="block" aria-labelledby="sources-title">
+          <h3 id="sources-title">Sources</h3>
+          <div id="sources" class="sources"></div>
+        </section>
+
+        <section class="block" aria-labelledby="filter-title">
+          <h3 id="filter-title">Show evidence from</h3>
+          <div id="filters" class="chips" role="group" aria-label="Platform filter"></div>
+          <p class="fine">Filters narrow the evidence, charts and tables. Scores always use every searched platform.</p>
+        </section>
+
+        <section class="block" aria-labelledby="topics-title">
+          <h3 id="topics-title">Ranked topics</h3>
+          <div id="topics" class="topics"></div>
+        </section>
+
+        <section class="block" aria-labelledby="timeline-title">
+          <h3 id="timeline-title">Activity by day</h3>
+          <div id="timeline" class="timeline"></div>
+        </section>
+
+        <section class="block split">
+          <div>
+            <h3>Platforms compared</h3>
+            <div id="platform-table"></div>
+          </div>
+          <div>
+            <h3>Content formats</h3>
+            <div id="formats"></div>
+          </div>
+        </section>
+
+        <section class="block split">
+          <div>
+            <h3>Popular questions</h3>
+            <ol id="questions" class="plain-list"></ol>
+          </div>
+          <div>
+            <h3>Emerging conversations</h3>
+            <ul id="emerging" class="plain-list"></ul>
+          </div>
+        </section>
+
+        <section class="block" aria-labelledby="ideas-title">
+          <h3 id="ideas-title">Content ideas</h3>
+          <div id="ideas" class="ideas"></div>
+        </section>
+
+        <section class="block" aria-labelledby="items-title">
+          <h3 id="items-title">Every item</h3>
+          <p class="fine">A dash means the platform does not expose that metric. It is never estimated or set to zero.</p>
+          <div id="items" class="table-wrap"></div>
+        </section>
+
+        <section class="block method" aria-labelledby="method-title">
+          <h3 id="method-title">How scores are calculated</h3>
+          <dl id="method"></dl>
+        </section>
+
+        <section class="block" aria-labelledby="notice-title">
+          <h3 id="notice-title">Notices</h3>
+          <ul id="notices" class="plain-list"></ul>
+        </section>
+      </article>
+    </main>
+  </div>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

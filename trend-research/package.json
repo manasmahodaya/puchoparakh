@@ -1,0 +1,15 @@
+{
+  "name": "trend-research-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Research dashboard that finds recurring topics, growth and engagement for a niche across public platforms, with transparent scoring.",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node src/server.js",
+    "mcp": "node mcp/server.js",
+    "test": "node --test tests/unit/*.test.js",
+    "e2e": "node tests/e2e.mjs"
+  },
+  "license": "UNLICENSED"
+}
