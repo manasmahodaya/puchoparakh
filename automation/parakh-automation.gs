@@ -35,7 +35,7 @@
  * status (ContentQueue) to "approved" yourself.
  */
 
-const SITE_URL = 'https://smartshoppingindia.netlify.app';
+const SITE_URL = 'https://puchoparakh.netlify.app';
 const CATEGORY_MAP = {
   'tech & gadgets': 'Tech & Gadgets', 'charger': 'Tech & Gadgets', 'wall charger': 'Tech & Gadgets',
   'mice': 'Tech & Gadgets', 'mouse': 'Tech & Gadgets', 'electronics': 'Tech & Gadgets',

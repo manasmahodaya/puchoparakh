@@ -1,7 +1,7 @@
 import approvedProducts from '../data/products.json';
 import sampleProducts from '../data/sample-products.json';
 
-export const SITE_URL = 'https://smartshoppingindia.netlify.app';
+export const SITE_URL = 'https://puchoparakh.netlify.app';
 
 export type Product = {
   id: string;
